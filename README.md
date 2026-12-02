@@ -48,7 +48,7 @@ migrations/    Alembic migrations, each a thin wrapper around one file in sql/
 scripts/       setup, data load, controls runner, read-only login
 seeds/         demo users, groups and grants
 app/           the web reporting app (FastAPI, server-rendered HTML)
-tests/         78 tests against a real PostgreSQL database
+tests/         82 tests against a real PostgreSQL database
 ```
 
 ### 1. Data
@@ -113,6 +113,7 @@ Reporting views:
 | `cash_flow` | month x line | Cash flow summary, indirect method, ties to cash |
 | `aged_receivables_invoices`, `aged_receivables` | month end x invoice / customer | 0-30, 31-60, 61-90, 90+ days |
 | `key_ratios` | month | Gross and operating margin, DSO, current ratio |
+| `trial_balance` | month end x account | Opening balance, period debits and credits, closing balance; debits = credits |
 
 **One definition of each number.** The app only filters these views and adds
 up their additive columns. Where a percentage must be recalculated for a
@@ -143,6 +144,7 @@ there.
 | `overpaid_invoices` | No invoice receives more than its amount |
 | `receivables_not_tied_to_ledger` | Aged receivables total = receivables control account |
 | `cash_flow_not_tied_to_cash` | Cash flow net change = movement on the cash account |
+| `trial_balance_not_tied_to_ledger` | Every trial balance line ties to the raw ledger; debits = credits at every month end |
 
 Each control recomputes its comparison from the raw tables, not from the view
 under test. The tests also break the data on purpose (an entry 1 cent out, a
@@ -193,12 +195,12 @@ export REPORTING_DATABASE_URL=postgresql://reporting_app:change-me-too@localhost
 python -m pytest
 ```
 
-78 tests, run in CI against PostgreSQL 16 on every push, after lint, a full
+82 tests, run in CI against PostgreSQL 16 on every push, after lint, a full
 setup, and a downgrade-to-empty-and-rebuild of every migration.
 
 - the generator is deterministic and has its imperfections
 - every control passes, and each fails on deliberately broken data
-- the reporting views do what their comments say (YTD, prior year, buckets, ratio formulas)
+- the reporting views do what their comments say (YTD, prior year, buckets, ratio formulas, trial balance agrees with the balance sheet)
 - the app login cannot read raw data or write anything
 - every page and export needs sign-in
 - department heads cannot reach other reports or cost centres, by page or export, and their exports contain only their own figures

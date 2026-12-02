@@ -60,3 +60,46 @@ def test_late_postings_land_in_their_accounting_month(owner):
                         WHERE is_late_posting AND period_start <> date_trunc('month', entry_date)""")
     assert row["n"] == 0
     assert one(owner, "SELECT count(*) AS n FROM clean.journal_lines WHERE is_late_posting")["n"] > 0
+
+
+def test_trial_balance_debits_equal_credits_every_month(owner):
+    rows = owner.execute("""SELECT period_start, sum(closing_debit) AS d, sum(closing_credit) AS c
+                            FROM reporting.trial_balance GROUP BY 1""").fetchall()
+    assert len(rows) == 24
+    assert all(r["d"] == r["c"] > 0 for r in rows)
+
+
+def test_trial_balance_agrees_with_balance_sheet(owner):
+    """Balance sheet accounts match line for line; 3900 plus this year's profit
+    to date is the balance sheet's accumulated profit."""
+    rows = owner.execute("""
+        SELECT tb.account_code, tb.closing_balance * a.balance_sign AS tb_amount, bs.amount AS bs_amount
+        FROM reporting.trial_balance tb
+        JOIN clean.accounts a USING (account_code)
+        JOIN reporting.balance_sheet bs
+          ON bs.period_start = tb.period_start AND bs.account_code = tb.account_code
+        WHERE tb.period_start = '2025-09-01'""").fetchall()
+    assert len(rows) == 11
+    assert all(r["tb_amount"] == r["bs_amount"] for r in rows)
+    profit = one(owner, """
+        SELECT -sum(tb.closing_balance) AS tb_profit,
+               (SELECT amount FROM reporting.balance_sheet
+                WHERE period_start = '2025-09-01' AND line_code = '3900') AS bs_profit
+        FROM reporting.trial_balance tb
+        LEFT JOIN clean.accounts a USING (account_code)
+        WHERE tb.period_start = '2025-09-01' AND (a.is_pnl OR tb.account_code = '3900')""")
+    assert profit["tb_profit"] == profit["bs_profit"]
+
+
+def test_trial_balance_pnl_accounts_restart_each_fiscal_year(owner):
+    row = one(owner, """
+        SELECT sum(abs(tb.opening_balance)) AS pnl_opening,
+               (SELECT -opening_balance FROM reporting.trial_balance
+                WHERE period_start = '2025-01-01' AND account_code = '3900') AS brought_forward,
+               (SELECT sum(amount) FROM reporting.pnl_statement
+                WHERE fiscal_year = 2024 AND line_name = 'Net profit') AS profit_2024
+        FROM reporting.trial_balance tb
+        JOIN clean.accounts a USING (account_code)
+        WHERE tb.period_start = '2025-01-01' AND a.is_pnl""")
+    assert row["pnl_opening"] == 0
+    assert row["brought_forward"] == row["profit_2024"] != 0

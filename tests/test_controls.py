@@ -70,3 +70,13 @@ def test_runner_exits_non_zero_on_failure(owner, monkeypatch):
         finally:
             conn.execute("UPDATE raw.journal_lines SET credit = credit - 0.01 WHERE line_id = 2")
     assert runner.main() == 0
+
+
+def test_trial_balance_out_of_balance_is_caught(owner):
+    assert violations(owner, "trial_balance_not_tied_to_ledger") == 0
+    entry = new_entry(owner)
+    add_line(owner, entry, "6900", 100, 0, "CC500")
+    add_line(owner, entry, "1000", 0, 99.99)
+    problems = owner.execute("""SELECT DISTINCT problem FROM controls.trial_balance_not_tied_to_ledger
+                                WHERE period_start = '2025-12-01'""").fetchall()
+    assert [p["problem"] for p in problems] == ["debits do not equal credits"]
