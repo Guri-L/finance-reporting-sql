@@ -30,7 +30,7 @@ def money_compact(value: Any, currency: str = "") -> str:
 
 def cell(value: Any, kind: str) -> str:
     if value is None or value == "":
-        return "" if kind in ("text", "status") else DASH
+        return "" if kind in ("text", "longtext", "status") else DASH
     if kind == "money":
         return money(value)
     if kind == "pct":

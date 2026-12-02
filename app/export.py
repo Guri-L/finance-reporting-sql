@@ -49,7 +49,7 @@ def to_xlsx(view: ReportView, meta: dict[str, str]) -> bytes:
                 if css in ("section", "subtotal", "total"):
                     cell.font = Font(bold=True)
         for i, col in enumerate(table.columns, start=1):
-            ws.column_dimensions[get_column_letter(i)].width = 34 if col.kind == "text" else 18
+            ws.column_dimensions[get_column_letter(i)].width = {"text": 34, "longtext": 60}.get(col.kind, 18)
         ws.freeze_panes = "A2"
     buffer = io.BytesIO()
     wb.save(buffer)

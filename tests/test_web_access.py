@@ -12,7 +12,7 @@ from app.main import create_app
 from tests.conftest import OWNER_URL, make_settings
 
 REPORTS = ["management_summary", "pnl", "budget_vs_actual", "balance_sheet", "cash_flow",
-           "aged_receivables", "key_ratios", "trial_balance"]
+           "aged_receivables", "key_ratios", "trial_balance", "close_checklist"]
 CFO = "cfo@halden.example"
 HEAD_MARKETING = "head.marketing@halden.example"
 CREDIT = "credit@halden.example"
@@ -93,7 +93,7 @@ def test_department_head_sees_only_granted_reports(as_user):
     assert client.get("/reports/pnl").status_code == 200
     assert client.get("/reports/budget_vs_actual").status_code == 200
     for report in ["management_summary", "balance_sheet", "cash_flow", "aged_receivables",
-                   "key_ratios", "trial_balance"]:
+                   "key_ratios", "trial_balance", "close_checklist"]:
         assert client.get(f"/reports/{report}").status_code == 403, report
         assert client.get(f"/reports/{report}/export?format=xlsx").status_code == 403, report
         assert client.get(f"/reports/{report}/export?format=csv").status_code == 403, report
@@ -165,6 +165,16 @@ def test_trial_balance_export_balances_and_matches_view(as_user, owner):
     assert total["Closing debit"] == str(expected)
     cash = next(r for r in rows if r["Account"] == "1000")
     assert cash["Name"] == "Cash at bank"
+
+
+def test_close_checklist_export_lists_every_check(as_user, owner):
+    response = as_user(CFO).get("/reports/close_checklist/export?format=csv&period=2025-12")
+    rows = list(csv.DictReader(io.StringIO(response.content.decode("utf-8-sig"))))
+    controls = owner.execute("""SELECT count(*) AS n FROM pg_class c
+                                JOIN pg_namespace n ON n.oid = c.relnamespace
+                                WHERE n.nspname = 'controls' AND c.relkind = 'v'""").fetchone()["n"]
+    assert len(rows) == controls
+    assert {r["Result"] for r in rows} == {"Pass"}
 
 
 # ------------------------------------------- permissions live in the database

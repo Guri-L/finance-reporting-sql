@@ -14,7 +14,7 @@ from ..db import Database
 class Column:
     key: str
     label: str
-    kind: str = "text"     # text | money | pct | days | ratio | int | date | status
+    kind: str = "text"     # text | longtext | money | pct | days | ratio | int | date | status
 
 
 @dataclass

@@ -48,7 +48,7 @@ migrations/    Alembic migrations, each a thin wrapper around one file in sql/
 scripts/       setup, data load, controls runner, read-only login
 seeds/         demo users, groups and grants
 app/           the web reporting app (FastAPI, server-rendered HTML)
-tests/         90 tests against a real PostgreSQL database
+tests/         94 tests against a real PostgreSQL database
 ```
 
 ### 1. Data
@@ -156,8 +156,9 @@ fails.
 
 One page per report, filters for period and cost centre, charts, tables,
 Excel export of the whole report and CSV export of each table, a monthly
-management summary with written commentary on the largest variances, and a
-trial balance for the finance team's month-end checks.
+management summary with written commentary on the largest variances, a
+trial balance, and a close checklist that shows whether each month is ready
+to sign off.
 
 ![Department head view](docs/screenshots/department-head-view.png)
 
@@ -169,6 +170,11 @@ editing the URL returns 403, for the page and for every export.*
 *The trial balance at a month end: every account's opening balance, the
 month's debits and credits, and a closing balance in which debits equal
 credits.*
+
+![Close checklist](docs/screenshots/close-checklist.png)
+
+*The close checklist: every control for the month, Pass or Fail, and the
+last 12 months at a glance.*
 
 **Sign-in** is required on every page and export. `AUTH_MODE=demo` shows the
 labelled demo users; `AUTH_MODE=google` uses Google Workspace (OpenID Connect)
@@ -203,7 +209,7 @@ export REPORTING_DATABASE_URL=postgresql://reporting_app:change-me-too@localhost
 python -m pytest
 ```
 
-90 tests, run in CI against PostgreSQL 16 on every push, after lint, a full
+94 tests, run in CI against PostgreSQL 16 on every push, after lint, a full
 setup, and a downgrade-to-empty-and-rebuild of every migration.
 
 - the generator is deterministic and has its imperfections

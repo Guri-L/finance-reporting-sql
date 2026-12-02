@@ -6,6 +6,7 @@ from . import (
     balance_sheet,
     budget_vs_actual,
     cash_flow,
+    close_checklist,
     key_ratios,
     management_summary,
     pnl,
@@ -21,4 +22,5 @@ BUILDERS = {
     "aged_receivables": aged_receivables.build,
     "key_ratios": key_ratios.build,
     "trial_balance": trial_balance.build,
+    "close_checklist": close_checklist.build,
 }
