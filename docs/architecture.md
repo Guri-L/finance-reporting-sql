@@ -34,6 +34,7 @@ additive columns; it may not compute a measure.
 | Budget vs actual | natural sign: revenue and costs both positive; variance = actual - budget |
 | Balance sheet | assets, liabilities, equity positive in their natural direction; accumulated depreciation negative |
 | Cash flow | cash in positive, cash out negative |
+| Trial balance | debit-positive balances (debit - credit), each closing balance also split into debit and credit columns |
 
 **Favourable** means revenue at or above budget, or a cost at or below budget.
 
@@ -59,6 +60,19 @@ earnings). The balance sheet therefore shows profit since the opening balance
 on its own equity line, computed in `reporting.balance_sheet`. That is what
 makes assets = liabilities + equity hold at every month end, and the control
 `balance_sheet_out_of_balance` checks it.
+
+## Trial balance
+
+`reporting.trial_balance` lists every account at every month end: opening
+balance, the month's debits and credits, and the closing balance. Balance
+sheet accounts carry their balance since the opening balance; P&L accounts
+restart at the start of each fiscal year, as on a trial balance taken before
+the year-end close. Because the ledger has no closing entries, the profit of
+earlier fiscal years appears on its own line, `3900 Profit brought forward
+from earlier years`, so debits equal credits every month. That line plus this
+year's P&L accounts equals the balance sheet's accumulated profit line.
+`controls.trial_balance_not_tied_to_ledger` recomputes every line from the
+raw tables and checks that the totals balance.
 
 ## Cash flow
 
