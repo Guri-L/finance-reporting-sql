@@ -48,7 +48,7 @@ migrations/    Alembic migrations, each a thin wrapper around one file in sql/
 scripts/       setup, data load, controls runner, read-only login
 seeds/         demo users, groups and grants
 app/           the web reporting app (FastAPI, server-rendered HTML)
-tests/         86 tests against a real PostgreSQL database
+tests/         90 tests against a real PostgreSQL database
 ```
 
 ### 1. Data
@@ -114,6 +114,7 @@ Reporting views:
 | `aged_receivables_invoices`, `aged_receivables` | month end x invoice / customer | 0-30, 31-60, 61-90, 90+ days |
 | `key_ratios` | month | Gross and operating margin, DSO, current ratio |
 | `trial_balance` | month end x account | Opening balance, period debits and credits, closing balance; debits = credits |
+| `close_checklist` | month x control | Every control's result for the month: problems found, Pass or Fail |
 
 **One definition of each number.** The app only filters these views and adds
 up their additive columns. Where a percentage must be recalculated for a
@@ -202,7 +203,7 @@ export REPORTING_DATABASE_URL=postgresql://reporting_app:change-me-too@localhost
 python -m pytest
 ```
 
-86 tests, run in CI against PostgreSQL 16 on every push, after lint, a full
+90 tests, run in CI against PostgreSQL 16 on every push, after lint, a full
 setup, and a downgrade-to-empty-and-rebuild of every migration.
 
 - the generator is deterministic and has its imperfections

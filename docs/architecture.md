@@ -74,6 +74,16 @@ year's P&L accounts equals the balance sheet's accumulated profit line.
 `controls.trial_balance_not_tied_to_ledger` recomputes every line from the
 raw tables and checks that the totals balance.
 
+## Month-end close checklist
+
+`reporting.close_checklist` turns the controls into a sign-off list: for
+every month, each control's number of problems and a Pass or Fail. Controls
+on a month's figures count against that month, controls on journal entries
+count against the month the entry is dated in, and controls with no date
+(orphaned keys, overpaid invoices, entries outside every fiscal period) are
+ledger-wide, so they block every month. A test fails if a control is added
+to the `controls` schema without a line in the checklist.
+
 ## Cash flow
 
 Indirect method. Each balance sheet account carries a `cash_flow_line` in the
