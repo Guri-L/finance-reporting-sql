@@ -53,7 +53,7 @@ migrations/    Alembic migrations, each a thin wrapper around one file in sql/
 scripts/       setup, data load, controls runner, read-only login
 seeds/         demo users, groups and grants
 app/           the web reporting app (FastAPI, server-rendered HTML)
-tests/         94 tests against a real PostgreSQL database
+tests/         97 tests against a real PostgreSQL database
 ```
 
 ### 1. Data
@@ -127,6 +127,12 @@ filtered total (for example variance % across two cost centres), it calls the
 same SQL function the views use, `reporting.variance_pct`. The commentary on
 the management summary is written from the same views, and the tests check
 that exported figures equal the views to the cent.
+
+**Documented in the database.** Every reporting view carries its grain and
+purpose, and every column its meaning, as database comments: they show in
+psql (`\d+ reporting.trial_balance`) and in any BI tool that reads them. The
+[data dictionary](docs/data-dictionary.md) is generated from those comments,
+and CI fails if a view or column is undocumented or the dictionary is stale.
 
 More detail, including sign conventions and formulas:
 [docs/architecture.md](docs/architecture.md).
@@ -214,12 +220,14 @@ export REPORTING_DATABASE_URL=postgresql://reporting_app:change-me-too@localhost
 python -m pytest
 ```
 
-94 tests, run in CI against PostgreSQL 16 on every push, after lint, a full
-setup, and a downgrade-to-empty-and-rebuild of every migration.
+97 tests, run in CI against PostgreSQL 16 on every push, after lint, a full
+setup, a data dictionary freshness check, and a downgrade-to-empty-and-rebuild
+of every migration.
 
 - the generator is deterministic and has its imperfections
 - every control passes, and each fails on deliberately broken data
 - the reporting views do what their comments say (YTD, prior year, buckets, ratio formulas, trial balance agrees with the balance sheet)
+- every reporting view and column has a description, and every view its grain
 - the app login cannot read raw data or write anything
 - every page and export needs sign-in
 - department heads cannot reach other reports or cost centres, by page or export, and their exports contain only their own figures

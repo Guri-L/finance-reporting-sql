@@ -35,6 +35,8 @@ jobs:
         run: ruff check .
       - name: Migrate, load and run controls
         run: python -m scripts.setup
+      - name: Data dictionary is up to date
+        run: python -m scripts.data_dictionary --check
       - name: Migrations are reversible
         run: alembic downgrade base && python -m scripts.setup
       - name: Tests

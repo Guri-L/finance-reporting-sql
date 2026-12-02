@@ -1,5 +1,5 @@
 # Shortcuts. Everything here also works as the plain command shown.
-.PHONY: up down reset setup checks test lint data
+.PHONY: up down reset setup checks test lint data docs
 
 up:          ## start database, load data, run controls, start the app
 	docker compose up --build
@@ -21,6 +21,9 @@ test:        ## needs DATABASE_URL and REPORTING_DATABASE_URL
 
 lint:
 	ruff check .
+
+docs:        ## regenerate docs/data-dictionary.md from the database
+	python -m scripts.data_dictionary
 
 data:        ## write the generated ledger to data/generated as CSV
 	python -m datagen.generate --out data/generated
