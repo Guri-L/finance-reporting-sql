@@ -35,11 +35,14 @@ th, td { padding: 6px 10px; border-bottom: 1px solid var(--line); text-align: le
 th { font-size: 12px; color: var(--muted); font-weight: 600; }
 th.money, td.money, th.pct, td.pct, th.days, td.days, th.ratio, td.ratio, th.int, td.int { text-align: right; }
 td.neg { color: var(--neg); }
+td.longtext { white-space: normal; min-width: 240px; }
 tr.section td { font-weight: 600; background: #f7f9fb; }
 tr.subtotal td { font-weight: 600; border-top: 1px solid #c9d0d7; }
 tr.total td { font-weight: 700; border-top: 2px solid var(--ink); }
 .status-over-budget, .status-adverse { color: var(--neg); font-weight: 600; }
 .status-within-budget, .status-favourable { color: var(--good); }
+.status-pass { color: var(--good); }
+.status-fail { color: var(--neg); font-weight: 600; }
 .tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; margin: 14px 0; }
 .tile { background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 14px; text-decoration: none; color: var(--ink); display: flex; flex-direction: column; gap: 4px; }
 .tile:hover { border-color: var(--accent); } .tile span { color: var(--muted); font-size: 13px; }
