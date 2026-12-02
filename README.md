@@ -1,5 +1,10 @@
 # Finance reporting on PostgreSQL
 
+[![CI](https://github.com/Guri-L/finance-reporting-sql/actions/workflows/ci.yml/badge.svg)](https://github.com/Guri-L/finance-reporting-sql/actions/workflows/ci.yml)
+![PostgreSQL 16](https://img.shields.io/badge/PostgreSQL-16-336791)
+![Python 3.13](https://img.shields.io/badge/Python-3.13-3776AB)
+[![License](https://img.shields.io/github/license/Guri-L/finance-reporting-sql)](LICENSE)
+
 An end-to-end finance reporting system for **Halden Supply Co.**, a fictional
 mid-sized distributor: a synthetic general ledger, a PostgreSQL reporting
 layer written in SQL, automated accounting controls, and an internal web app
@@ -17,7 +22,7 @@ enforced on the server.
 You need Docker.
 
 ```bash
-git clone <this repository>
+git clone https://github.com/Guri-L/finance-reporting-sql.git
 cd finance-reporting-sql
 docker compose up --build
 ```
