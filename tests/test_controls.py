@@ -80,3 +80,44 @@ def test_trial_balance_out_of_balance_is_caught(owner):
     problems = owner.execute("""SELECT DISTINCT problem FROM controls.trial_balance_not_tied_to_ledger
                                 WHERE period_start = '2025-12-01'""").fetchall()
     assert [p["problem"] for p in problems] == ["debits do not equal credits"]
+
+
+# ------------------------------------------------------- close checklist
+def checklist(conn, month):
+    rows = conn.execute("""SELECT control_name, problems, result FROM reporting.close_checklist
+                           WHERE period_start = %s""", (month,)).fetchall()
+    return {r["control_name"]: r for r in rows}
+
+
+def test_close_checklist_covers_every_control(owner):
+    controls = {r["relname"] for r in owner.execute(
+        """SELECT c.relname FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
+           WHERE n.nspname = 'controls' AND c.relkind = 'v'""")}
+    listed = {r["control_name"] for r in owner.execute(
+        "SELECT DISTINCT control_name FROM reporting.close_checklist")}
+    assert listed == controls
+
+
+def test_close_checklist_passes_every_month_on_loaded_data(owner):
+    row = owner.execute("""SELECT count(DISTINCT period_start) AS months,
+                                  count(*) FILTER (WHERE result = 'Fail') AS failed
+                           FROM reporting.close_checklist""").fetchone()
+    assert row["months"] == 24 and row["failed"] == 0
+
+
+def test_close_checklist_fails_only_the_month_of_a_bad_entry(owner):
+    entry = new_entry(owner, entry_date="2025-06-15")
+    add_line(owner, entry, "6900", 100, 0, "CC500")
+    add_line(owner, entry, "1000", 0, 99.99)
+    june, may = checklist(owner, "2025-06-01"), checklist(owner, "2025-05-01")
+    assert june["unbalanced_journal_entries"]["problems"] == 1
+    assert june["trial_balance_not_tied_to_ledger"]["result"] == "Fail"
+    assert all(r["result"] == "Pass" for r in may.values())
+
+
+def test_close_checklist_ledger_wide_problem_blocks_every_month(owner):
+    owner.execute("""UPDATE raw.journal_lines SET account_code = '9999'
+                     WHERE line_id = (SELECT min(line_id) FROM raw.journal_lines)""")
+    failing = owner.execute("""SELECT count(DISTINCT period_start) AS n FROM reporting.close_checklist
+                               WHERE control_name = 'orphaned_keys' AND result = 'Fail'""").fetchone()
+    assert failing["n"] == 24
